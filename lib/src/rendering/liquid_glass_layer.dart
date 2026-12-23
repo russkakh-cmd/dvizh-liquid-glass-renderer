@@ -2,6 +2,7 @@
 
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_shaders/flutter_shaders.dart';
@@ -121,8 +122,11 @@ class _LiquidGlassLayerState extends State<LiquidGlassLayer>
 
   @override
   Widget build(BuildContext context) {
-    if (widget.fake || !ImageFilter.isShaderFilterSupported) {
-      if (!ImageFilter.isShaderFilterSupported) {
+    // The package ships native shader assets only. On web, use the same
+    // backdrop-based fallback regardless of the browser engine's capability.
+    final supportsShaders = !kIsWeb && ImageFilter.isShaderFilterSupported;
+    if (widget.fake || !supportsShaders) {
+      if (!widget.fake && !kIsWeb) {
         logger.warning(
             'LiquidGlassLayer is only supported when using Impeller at the '
             'moment. Falling back to FakeGlass for LiquidGlassLayer. '
